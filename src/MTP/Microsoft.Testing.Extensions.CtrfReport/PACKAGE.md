@@ -31,6 +31,8 @@ The package uses the same version number and prerelease/final-release cadence as
 
 Enable the report via the `--report-ctrf` command line option. The report file name can be overridden with `--report-ctrf-filename <name>.json`.
 
+Skipped tests are included by default. Use `--report-exclude-skipped` to leave them out of every test report.
+
 When using MSTest.Sdk, the extension remains opt-in and is not enabled by any profile. Add `<EnableMicrosoftTestingExtensionsCtrfReport>true</EnableMicrosoftTestingExtensionsCtrfReport>` to the project to include it.
 
 ## Identity and attachment semantics

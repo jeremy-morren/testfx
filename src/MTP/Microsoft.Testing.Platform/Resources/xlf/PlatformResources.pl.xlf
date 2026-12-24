@@ -794,6 +794,13 @@
         <target state="translated">Określa plik testconfig.json.</target>
         <note>{Locked="testconfig.json"}</note>
       </trans-unit>
+      <trans-unit id="PlatformCommandLineConsoleExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</source>
+        <target state="new">Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="PlatformCommandLineCoverageThresholdBranchDescription">
         <source>Specifies the minimum overall branch coverage percentage, from 0 to 100. Requires non-empty coverage data from a compatible collector.</source>
         <target state="translated">Określa minimalny całkowity procent pokrycia gałęzi z zakresu od 0 do 100. Wymaga niepustych danych pokrycia ze zgodnego modułu zbierającego.</target>
@@ -1048,6 +1055,13 @@ Aby uzyskać więcej informacji na temat kodów zakończenia, zobacz stronę htt
         <source>Platform command line provider</source>
         <target state="translated">Dostawca wiersza polecenia platformy</target>
         <note />
+      </trans-unit>
+      <trans-unit id="PlatformCommandLineReportExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</source>
+        <target state="new">Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</target>
+        <note>Do not localize format names {Locked="TRX"}{Locked="JUnit"}{Locked="CTRF"}{Locked="HTML"}.</note>
       </trans-unit>
       <trans-unit id="PlatformCommandLineResultDirectoryOptionDescription">
         <source>The directory where the test results are going to be placed.

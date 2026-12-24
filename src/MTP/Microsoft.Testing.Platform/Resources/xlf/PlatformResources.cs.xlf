@@ -794,6 +794,13 @@
         <target state="translated">Určuje soubor testconfig.json.</target>
         <note>{Locked="testconfig.json"}</note>
       </trans-unit>
+      <trans-unit id="PlatformCommandLineConsoleExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</source>
+        <target state="new">Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="PlatformCommandLineCoverageThresholdBranchDescription">
         <source>Specifies the minimum overall branch coverage percentage, from 0 to 100. Requires non-empty coverage data from a compatible collector.</source>
         <target state="translated">Určuje minimální celkové procento pokrytí větví od 0 do 100. Vyžaduje neprázdná data o pokrytí z kompatibilního kolektoru.</target>
@@ -1048,6 +1055,13 @@ Další informace o ukončovacích kódech najdete na https://learn.microsoft.co
         <source>Platform command line provider</source>
         <target state="translated">Zprostředkovatel příkazového řádku platformy</target>
         <note />
+      </trans-unit>
+      <trans-unit id="PlatformCommandLineReportExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</source>
+        <target state="new">Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</target>
+        <note>Do not localize format names {Locked="TRX"}{Locked="JUnit"}{Locked="CTRF"}{Locked="HTML"}.</note>
       </trans-unit>
       <trans-unit id="PlatformCommandLineResultDirectoryOptionDescription">
         <source>The directory where the test results are going to be placed.

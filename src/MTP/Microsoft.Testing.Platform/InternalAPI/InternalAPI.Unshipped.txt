@@ -179,6 +179,8 @@ Microsoft.Testing.Platform.Extensions.Messages.TestCoverageThresholdMessage.Exac
 Microsoft.Testing.Platform.Extensions.Messages.TestCoverageThresholdMessage.TestCoverageThresholdMessage(Microsoft.Testing.Platform.TestHost.SessionUid sessionUid, Microsoft.Testing.Platform.Extensions.Messages.CoverageMetric metric, decimal actualPercentage, decimal requiredPercentage, bool hasCoverableData, string! producerId, bool passed) -> void
 const Microsoft.Testing.Platform.CommandLine.PlatformCommandLineProvider.CoverageThresholdBranchOptionKey = "coverage-threshold-branch" -> string!
 const Microsoft.Testing.Platform.CommandLine.PlatformCommandLineProvider.CoverageThresholdLineOptionKey = "coverage-threshold-line" -> string!
+const Microsoft.Testing.Platform.CommandLine.PlatformCommandLineProvider.ConsoleExcludeSkippedOptionKey = "console-exclude-skipped" -> string!
+const Microsoft.Testing.Platform.CommandLine.PlatformCommandLineProvider.ReportExcludeSkippedOptionKey = "report-exclude-skipped" -> string!
 Microsoft.Testing.Platform.Services.CoverageThresholdPolicy
 Microsoft.Testing.Platform.Services.TestCoverageResult.ConfigureThresholds(Microsoft.Testing.Platform.CommandLine.ICommandLineOptions! commandLineOptions, Microsoft.Testing.Platform.TestHost.SessionUid? sessionUid) -> void
 Microsoft.Testing.Platform.Services.TestCoverageResult.GetThresholdErrors() -> System.Collections.Generic.IReadOnlyList<string!>!
@@ -434,3 +436,7 @@ override Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot.ToString() -
 override Microsoft.Testing.Platform.IPC.Serializers.TestProgressSnapshotSerializer.Id.get -> int
 static Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot.operator !=(Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot? left, Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot? right) -> bool
 static Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot.operator ==(Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot? left, Microsoft.Testing.Platform.IPC.Models.TestProgressSnapshot? right) -> bool
+Microsoft.Testing.Platform.OutputDevice.Terminal.TerminalTestReporterOptions.ExcludeSkipped.get -> bool
+Microsoft.Testing.Platform.OutputDevice.Terminal.TerminalTestReporterOptions.ExcludeSkipped.init -> void
+Microsoft.Testing.Platform.OutputDevice.Terminal.TestProgressState.ExcludeSkipped.get -> bool
+Microsoft.Testing.Platform.OutputDevice.Terminal.TestProgressState.ExcludeSkipped.init -> void

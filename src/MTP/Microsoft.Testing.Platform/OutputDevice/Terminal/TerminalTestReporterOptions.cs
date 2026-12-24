@@ -16,6 +16,13 @@ internal sealed class TerminalTestReporterOptions
     public TestResultVisibility ShowTestResults { get; init; } = TestResultVisibility.All;
 
     /// <summary>
+    /// Gets a value indicating whether skipped tests are left out of everything that is displayed: per-test results,
+    /// progress and summary counts, and the slowest tests. Unlike <see cref="ShowTestResults"/>, this also changes
+    /// the totals. Whether the run failed is still decided from the real counts.
+    /// </summary>
+    public bool ExcludeSkipped { get; init; }
+
+    /// <summary>
     /// Gets minimum amount of tests to run.
     /// </summary>
     public int MinimumExpectedTests { get; init; }

@@ -52,6 +52,7 @@ internal sealed class TrxReportGenerator :
     private readonly List<string> _invalidTestResultDetails = [];
     private readonly List<string> _invalidTestResultProducers = [];
     private readonly bool _isEnabled;
+    private readonly bool _excludeSkipped;
     private int _invalidTestResultCount;
     private TrxResultStreamingStore? _streamingStore;
     private bool _crashRecoveryUnavailable;
@@ -92,6 +93,7 @@ internal sealed class TrxReportGenerator :
         _trxTestApplicationLifecycleCallbacks = trxTestApplicationLifecycleCallbacks;
         _logger = logger;
         _isEnabled = commandLineOptionsService.IsOptionSet(TrxReportGeneratorCommandLine.TrxReportOptionName);
+        _excludeSkipped = commandLineOptionsService.IsOptionSet(PlatformCommandLineProvider.ReportExcludeSkippedOptionKey);
     }
 
     public Type[] DataTypesConsumed { get; } =
@@ -127,6 +129,11 @@ internal sealed class TrxReportGenerator :
             case TestNodeUpdateMessage nodeChangedMessage:
                 TestNodeStateProperty? nodeState = nodeChangedMessage.TestNode.Properties.SingleOrDefault<TestNodeStateProperty>();
                 if (nodeState is null or DiscoveredTestNodeStateProperty or InProgressTestNodeStateProperty)
+                {
+                    return;
+                }
+
+                if (_excludeSkipped && nodeState is SkippedTestNodeStateProperty)
                 {
                     return;
                 }

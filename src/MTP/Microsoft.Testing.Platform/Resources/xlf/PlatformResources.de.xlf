@@ -794,6 +794,13 @@
         <target state="translated">Gibt eine testconfig.json-Datei an.</target>
         <note>{Locked="testconfig.json"}</note>
       </trans-unit>
+      <trans-unit id="PlatformCommandLineConsoleExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</source>
+        <target state="new">Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="PlatformCommandLineCoverageThresholdBranchDescription">
         <source>Specifies the minimum overall branch coverage percentage, from 0 to 100. Requires non-empty coverage data from a compatible collector.</source>
         <target state="translated">Gibt den Minimalprozentsatz für die Gesamtbranchabdeckung von 0 bis 100 an. Erfordert nicht leere Abdeckungsdaten von einem kompatiblen Collector.</target>
@@ -1048,6 +1055,13 @@ Weitere Informationen zu Exitcodes finden Sie unter https://learn.microsoft.com/
         <source>Platform command line provider</source>
         <target state="translated">Plattformbefehlszeilenanbieter</target>
         <note />
+      </trans-unit>
+      <trans-unit id="PlatformCommandLineReportExcludeSkippedOptionDescription">
+        <source>Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</source>
+        <target state="new">Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</target>
+        <note>Do not localize format names {Locked="TRX"}{Locked="JUnit"}{Locked="CTRF"}{Locked="HTML"}.</note>
       </trans-unit>
       <trans-unit id="PlatformCommandLineResultDirectoryOptionDescription">
         <source>The directory where the test results are going to be placed.

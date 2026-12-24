@@ -697,6 +697,15 @@ Optionally accepts 'text' (the default human-readable output) or 'json' to print
   <data name="PlatformCommandLineProviderDisplayName" xml:space="preserve">
     <value>Platform command line provider</value>
   </data>
+  <data name="PlatformCommandLineConsoleExcludeSkippedOptionDescription" xml:space="preserve">
+    <value>Leave skipped tests out of the console output, including the totals.
+Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.</value>
+  </data>
+  <data name="PlatformCommandLineReportExcludeSkippedOptionDescription" xml:space="preserve">
+    <value>Leave skipped tests out of test reports.
+Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.</value>
+    <comment>Do not localize format names {Locked="TRX"}{Locked="JUnit"}{Locked="CTRF"}{Locked="HTML"}.</comment>
+  </data>
   <data name="PlatformCommandLineResultDirectoryOptionDescription" xml:space="preserve">
     <value>The directory where the test results are going to be placed.
 If the specified directory doesn't exist, it's created.

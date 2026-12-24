@@ -121,6 +121,7 @@ internal sealed partial class TerminalOutputDevice
         _terminalTestReporter = new TerminalTestReporter(_console, () => _testApplicationCancellationTokenSource.CancellationToken.IsCancellationRequested, new()
         {
             ShowTestResults = showTestResults,
+            ExcludeSkipped = _commandLineOptions.IsOptionSet(PlatformCommandLineProvider.ConsoleExcludeSkippedOptionKey),
             MinimumExpectedTests = PlatformCommandLineProvider.GetMinimumExpectedTests(_commandLineOptions),
             ZeroTestsPolicy = PlatformCommandLineProvider.GetZeroTestsPolicy(_commandLineOptions),
             AllowZeroTests = ExitCodeIgnorePolicy.Apply((int)ExitCode.ZeroTests, _commandLineOptions, _environment) == 0,

@@ -73,6 +73,25 @@ public sealed class RetrySummaryBehaviorTests
     }
 
     [TestMethod]
+    public async Task Summary_ExcludeSkippedLeavesSkippedTestsOutOfCounts()
+    {
+        using var fixture = new TrxBehaviorFixture();
+        RetryRunSummary summary = Summary(known: true, failed: 0, total: 3, skipped: 1, success: true, excludeSkipped: true);
+
+        await RetrySummaryReporter.ReportSummaryAsync(Mock.Of<IOutputDeviceDataProducer>(), fixture.Output.Object, summary, CancellationToken.None);
+
+        Assert.AreSequenceEqual(
+            [
+                string.Format(CultureInfo.CurrentCulture, Policy.Resources.ExtensionResources.RetrySummaryPassed, 2, 4),
+                string.Format(CultureInfo.CurrentCulture, Policy.Resources.ExtensionResources.RetrySummaryTotalLine, 2),
+                string.Format(CultureInfo.CurrentCulture, Policy.Resources.ExtensionResources.RetrySummaryFailedLine, 0),
+                string.Format(CultureInfo.CurrentCulture, Policy.Resources.ExtensionResources.RetrySummarySucceededLine, 2),
+                DurationLine(),
+            ],
+            fixture.Displays.Select(value => ((TextOutputDeviceData)value.Data).Text));
+    }
+
+    [TestMethod]
     public async Task Summary_FlakyNamesCannotForgeTerminalLines()
     {
         using var fixture = new TrxBehaviorFixture();
@@ -438,7 +457,7 @@ public sealed class RetrySummaryBehaviorTests
         => string.Format(CultureInfo.CurrentCulture, Policy.Resources.ExtensionResources.RetrySummaryDurationLine, "1s 234ms");
 
     private static RetryRunSummary Summary(
-        bool known, int failed = 0, int total = 0, int skipped = 0, bool success = false,
+        bool known, int failed = 0, int total = 0, int skipped = 0, bool success = false, bool excludeSkipped = false,
         bool stoppedEarly = false, IReadOnlyList<string>? flaky = null, bool showFlaky = false,
         int retried = 0, int executions = 0)
         => new()
@@ -449,6 +468,7 @@ public sealed class RetrySummaryBehaviorTests
             SuiteCountsKnown = known,
             SuiteTotalTests = total,
             SuiteSkippedTests = skipped,
+            ExcludeSkipped = excludeSkipped,
             FinalFailedTests = failed,
             RetriedTests = retried,
             RetriedExecutions = executions,

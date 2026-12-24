@@ -316,8 +316,12 @@ internal sealed partial class TerminalTestReporter
         AppendContextualCount(terminal, state.PassedTests, TerminalResources.PassedLowercase, TerminalColor.DarkGreen);
         terminal.Append(", ");
         AppendContextualCount(terminal, state.FailedTests, TerminalResources.FailedLowercase, TerminalColor.DarkRed);
-        terminal.Append(", ");
-        AppendContextualCount(terminal, state.SkippedTests, TerminalResources.SkippedLowercase, TerminalColor.DarkYellow);
+        if (!state.ExcludeSkipped)
+        {
+            terminal.Append(", ");
+            AppendContextualCount(terminal, state.SkippedTests, TerminalResources.SkippedLowercase, TerminalColor.DarkYellow);
+        }
+
         if (state.RetriedFailedTests > 0)
         {
             terminal.Append(", ");
@@ -388,8 +392,11 @@ internal sealed partial class TerminalTestReporter
         AppendGlyphCount(terminal, passedGlyph, passed, TerminalColor.DarkGreen);
         terminal.Append('/');
         AppendGlyphCount(terminal, 'x', failed, TerminalColor.DarkRed);
-        terminal.Append('/');
-        AppendGlyphCount(terminal, skippedGlyph, skipped, TerminalColor.DarkYellow);
+        if (!assemblyRun.ExcludeSkipped)
+        {
+            terminal.Append('/');
+            AppendGlyphCount(terminal, skippedGlyph, skipped, TerminalColor.DarkYellow);
+        }
 
         if (retried > 0)
         {

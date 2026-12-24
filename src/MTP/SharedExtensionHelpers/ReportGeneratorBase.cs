@@ -36,6 +36,7 @@ internal abstract partial class ReportGeneratorBase<TGenerator, TCapturedTestRes
     private readonly ILogger<TGenerator> _logger;
     private readonly ITask _task;
     private readonly bool _isEnabled;
+    private readonly bool _excludeSkipped;
     private readonly int? _recoveredProcessId;
     private readonly bool _isRecoveredReportIncomplete;
 
@@ -152,6 +153,7 @@ internal abstract partial class ReportGeneratorBase<TGenerator, TCapturedTestRes
         _logger = logger;
         _task = task;
         _isEnabled = commandLineOptions.IsOptionSet(optionName);
+        _excludeSkipped = commandLineOptions.IsOptionSet(PlatformCommandLineProvider.ReportExcludeSkippedOptionKey);
         _journalPath = journalPath;
         _recoveredProcessId = recoveredMetadata?.ProcessId;
         _isRecoveredReportIncomplete = recoveredMetadata?.IsIncomplete == true;
@@ -305,7 +307,9 @@ internal abstract partial class ReportGeneratorBase<TGenerator, TCapturedTestRes
     // retry inference occurs only during an explicit CollapseRetryAttempts merge.
     protected virtual void OnTestNodeUpdate(TestNodeUpdateMessage update)
     {
-        TCapturedTestResult? captured = TryCapture(update);
+        TCapturedTestResult? captured = _excludeSkipped && update.TestNode.Properties.Any<SkippedTestNodeStateProperty>()
+            ? null
+            : TryCapture(update);
         if (captured is not null)
         {
             _tests.Add(captured);

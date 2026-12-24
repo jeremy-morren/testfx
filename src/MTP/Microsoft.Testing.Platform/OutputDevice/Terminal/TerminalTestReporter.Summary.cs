@@ -199,7 +199,13 @@ internal sealed partial class TerminalTestReporter
         bool hasTestSessionFailure = _options.HasTestSessionFailure();
 
         bool runFailed = TestRunSummaryHelper.IsRunFailed(totalTests, totalFailedTests, totalSkippedTests, WasCancelled, _options.MinimumExpectedTests, _options.ZeroTestsPolicy, _options.AllowZeroTests) || HasHandshakeFailure || hasFailedAssemblies || hasTestSessionFailure;
-        bool ranZeroTests = totalTests == 0 || (totalTests == totalSkippedTests && _options.ZeroTestsPolicy == ZeroTestsPolicy.Strict);
+
+        // Whether the run failed was decided above from the real counts, so leaving skipped tests out can't change it.
+        // The verdict text uses the displayed counts: a run where every test was skipped then reads "Zero tests ran"
+        // instead of "Passed!" next to a total of 0.
+        int skipped = _options.ExcludeSkipped ? 0 : totalSkippedTests;
+        int total = totalTests - totalSkippedTests + skipped;
+        bool ranZeroTests = total == 0 || (total == skipped && _options.ZeroTestsPolicy == ZeroTestsPolicy.Strict);
         if (!_options.ContextualModuleOutput)
         {
             AppendVerdict();
@@ -211,10 +217,8 @@ internal sealed partial class TerminalTestReporter
             AppendAssemblySummaries(terminal, assemblies);
         }
 
-        int total = totalTests;
         int failed = totalFailedTests;
         int passed = totalPassedTests;
-        int skipped = totalSkippedTests;
 
         // Orchestrator-only: count assemblies that ended unsuccessfully without a failed test (crash / non-zero exit)
         // plus handshake failures. These are surfaced as an "error: N" line so they aren't hidden behind a zero
@@ -273,7 +277,10 @@ internal sealed partial class TerminalTestReporter
             terminal.SetColor(TerminalColor.DarkYellow);
         }
 
-        terminal.AppendLine(skippedText);
+        if (!_options.ExcludeSkipped)
+        {
+            terminal.AppendLine(skippedText);
+        }
 
         if (colorizeSkipped)
         {
@@ -296,7 +303,7 @@ internal sealed partial class TerminalTestReporter
             terminal.SetColor(runFailed ? TerminalColor.DarkRed : ranZeroTests ? TerminalColor.Default : TerminalColor.DarkGreen);
             terminal.Append(TerminalResources.TestRunSummary);
             terminal.Append(' ');
-            terminal.Append(TestRunSummaryHelper.GetVerdictText(totalTests, totalFailedTests, totalSkippedTests, WasCancelled, _options.MinimumExpectedTests, HasHandshakeFailure, hasFailedAssemblies, _options.ZeroTestsPolicy, hasTestSessionFailure));
+            terminal.Append(TestRunSummaryHelper.GetVerdictText(total, totalFailedTests, skipped, WasCancelled, _options.MinimumExpectedTests, HasHandshakeFailure, hasFailedAssemblies, _options.ZeroTestsPolicy, hasTestSessionFailure));
 
             if (assemblies.Count == 1)
             {

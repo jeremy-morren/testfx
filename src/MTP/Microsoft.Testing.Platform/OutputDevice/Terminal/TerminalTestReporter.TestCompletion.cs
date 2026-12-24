@@ -166,7 +166,7 @@ internal sealed partial class TerminalTestReporter
         // test that then fails is still slow). Called on every completion so a retry that reports no timing clears
         // the earlier attempt's stale duration rather than leaving it ranked. Gated on the feature so a run without
         // --show-slowest-tests pays no bookkeeping cost.
-        if (_options.SlowestTestsCount > 0)
+        if (_options.SlowestTestsCount > 0 && !(_options.ExcludeSkipped && outcome == TestOutcome.Skipped))
         {
             asm.RecordTestDuration(testNodeUid, displayName, duration);
         }
@@ -228,7 +228,7 @@ internal sealed partial class TerminalTestReporter
     private bool IsTestResultVisible(TestOutcome outcome) => outcome switch
     {
         TestOutcome.Passed => (_options.ShowTestResults & TestResultVisibility.Passed) != 0,
-        TestOutcome.Skipped => (_options.ShowTestResults & TestResultVisibility.Skipped) != 0,
+        TestOutcome.Skipped => !_options.ExcludeSkipped && (_options.ShowTestResults & TestResultVisibility.Skipped) != 0,
         TestOutcome.Fail or TestOutcome.Error or TestOutcome.Timeout or TestOutcome.Canceled => (_options.ShowTestResults & TestResultVisibility.Failed) != 0,
         _ => throw new NotSupportedException(),
     };

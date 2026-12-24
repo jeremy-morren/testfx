@@ -24,6 +24,8 @@ This package extends Microsoft.Testing.Platform with:
 
 Enable the report via the `--report-junit` command line option. The report file name can be overridden with `--report-junit-filename <name>.xml`.
 
+Skipped tests are included by default. Use `--report-exclude-skipped` to leave them out of every test report.
+
 Failure and error bodies retain nested and aggregate-exception causes while their
 `message` attribute continues to prefer the framework's explanation. Diagnostic
 text remains subject to the reporter's existing size limits.

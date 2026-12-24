@@ -94,6 +94,9 @@ internal sealed partial class TestProgressState
 
     public IStopwatch Stopwatch { get; }
 
+    /// <summary>Gets a value indicating whether renderers must leave out <see cref="SkippedTests"/>.</summary>
+    public bool ExcludeSkipped { get; init; }
+
     public int DiscoveredTests
     {
         get

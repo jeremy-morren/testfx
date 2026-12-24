@@ -36,6 +36,11 @@ internal readonly struct RetryRunSummary
     public required int SuiteSkippedTests { get; init; }
 
     /// <summary>
+    /// Gets a value indicating whether skipped tests are left out of the displayed counts, to match the run summary.
+    /// </summary>
+    public bool ExcludeSkipped { get; init; }
+
+    /// <summary>
     /// Gets the number of failing test results after the final attempt. Counted per result, like
     /// <see cref="SuiteTotalTests"/> and <see cref="SuiteSkippedTests"/>, so the block's arithmetic holds for a
     /// folded data-driven test whose rows share one test node uid.
@@ -117,7 +122,7 @@ internal static class RetrySummaryReporter
         {
             int succeeded = Math.Max(0, summary.SuiteTotalTests - summary.FinalFailedTests - summary.SuiteSkippedTests);
 
-            await outputDevice.DisplayAsync(producer, new TextOutputDeviceData(string.Format(CultureInfo.CurrentCulture, ExtensionResources.RetrySummaryTotalLine, summary.SuiteTotalTests)), cancellationToken).ConfigureAwait(false);
+            await outputDevice.DisplayAsync(producer, new TextOutputDeviceData(string.Format(CultureInfo.CurrentCulture, ExtensionResources.RetrySummaryTotalLine, summary.ExcludeSkipped ? summary.SuiteTotalTests - summary.SuiteSkippedTests : summary.SuiteTotalTests)), cancellationToken).ConfigureAwait(false);
 
             // Stryker disable once Boolean: continuation scheduling does not change the publication message.
             await outputDevice.DisplayAsync(
@@ -136,7 +141,10 @@ internal static class RetrySummaryReporter
                 },
                 cancellationToken).ConfigureAwait(false);
 
-            await outputDevice.DisplayAsync(producer, new TextOutputDeviceData(string.Format(CultureInfo.CurrentCulture, ExtensionResources.RetrySummarySkippedLine, summary.SuiteSkippedTests)), cancellationToken).ConfigureAwait(false);
+            if (!summary.ExcludeSkipped)
+            {
+                await outputDevice.DisplayAsync(producer, new TextOutputDeviceData(string.Format(CultureInfo.CurrentCulture, ExtensionResources.RetrySummarySkippedLine, summary.SuiteSkippedTests)), cancellationToken).ConfigureAwait(false);
+            }
         }
         else if (summary.FinalFailedTests > 0)
         {

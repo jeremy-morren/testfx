@@ -40,6 +40,7 @@ internal sealed partial class RetryOrchestrator
                 SuiteCountsKnown = suiteCountsKnown,
                 SuiteTotalTests = suiteTotalTests,
                 SuiteSkippedTests = suiteSkippedTests,
+                ExcludeSkipped = _commandLineOptions.IsOptionSet(PlatformCommandLineProvider.ConsoleExcludeSkippedOptionKey),
                 FinalFailedTests = finalFailedTestResults,
                 RetriedTests = retriedTests,
                 RetriedExecutions = retriedExecutions,

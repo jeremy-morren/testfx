@@ -132,7 +132,7 @@ internal sealed class SilenceDrivenHeartbeatRenderer : IProgressRenderer
                 continue;
             }
 
-            completed += item.TotalTests;
+            completed += item.ExcludeSkipped && !item.IsDiscovery ? item.TotalTests - item.SkippedTests : item.TotalTests;
             failed += item.FailedTests;
         }
 

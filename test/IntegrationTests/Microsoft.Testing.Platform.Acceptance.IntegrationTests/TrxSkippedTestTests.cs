@@ -32,6 +32,39 @@ public sealed class TrxSkippedTestTests : AcceptanceTestBase<TrxSkippedTestTests
         Assert.Contains("""<Counters total="2" executed="0" passed="0" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="2" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />""", trxContent, trxContent);
     }
 
+    [DynamicData(nameof(Modes))]
+    [TestMethod]
+    public async Task Trx_WhenExcludingSkippedTests_OnlyTheReportChanges(string tfm, string mode)
+    {
+        string fileName = Guid.NewGuid().ToString("N");
+        var testHost = TestInfrastructure.TestHost.LocateFrom(AssetFixture.TargetAssetPath, TestAssetFixture.AssetNameUsingMSTest, tfm);
+        TestHostResult testHostResult = await testHost.ExecuteAsync($"--report-trx --report-exclude-skipped --report-trx-filename {fileName}.trx --zero-tests-policy strict {mode}", cancellationToken: TestContext.CancellationToken);
+
+        testHostResult.AssertExitCodeIs(ExitCode.ZeroTests);
+        testHostResult.AssertOutputContainsSummary(failed: 0, passed: 0, skipped: 2, allSkippedIsZeroTests: true);
+
+        string trxFile = Assert.ContainsSingle(Directory.GetFiles(testHost.DirectoryName, $"{fileName}.trx", SearchOption.AllDirectories));
+        string trxContent = File.ReadAllText(trxFile);
+        Assert.DoesNotContain("<UnitTestResult ", trxContent, trxContent);
+        Assert.DoesNotContain("<UnitTest ", trxContent, trxContent);
+        Assert.DoesNotContain("<TestEntry ", trxContent, trxContent);
+        Assert.Contains("""<Counters total="0" executed="0" passed="0" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />""", trxContent, trxContent);
+    }
+
+    [DynamicData(nameof(TargetFrameworks.NetForDynamicData), typeof(TargetFrameworks))]
+    [TestMethod]
+    public async Task Console_WhenExcludingSkippedTestsAndAllAreSkipped_SaysZeroTestsRanWithoutChangingExitCode(string tfm)
+    {
+        var testHost = TestInfrastructure.TestHost.LocateFrom(AssetFixture.TargetAssetPath, TestAssetFixture.AssetNameUsingMSTest, tfm);
+        TestHostResult testHostResult = await testHost.ExecuteAsync("--console-exclude-skipped", cancellationToken: TestContext.CancellationToken);
+
+        testHostResult.AssertExitCodeIs(ExitCode.Success);
+        testHostResult.AssertOutputContains("Test run summary: Zero tests ran");
+        testHostResult.AssertOutputContains("  total: 0");
+        testHostResult.AssertOutputDoesNotContain("  skipped:");
+        testHostResult.AssertOutputDoesNotContain("skipped TestMethod");
+    }
+
     [DynamicData(nameof(TargetFrameworks.NetForDynamicData), typeof(TargetFrameworks))]
     [TestMethod]
     public async Task Trx_UsingDataDriven_CreatesUnitTestTagForEachOneInsideTheTrx(string tfm)

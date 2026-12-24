@@ -30,6 +30,8 @@ internal sealed class PlatformCommandLineProvider : CommandLineOptionsProviderBa
     private static readonly string SupportedServerProtocolValues = $"'{JsonRpcProtocolName}', '{DotnetTestCliProtocolName}'";
     private static readonly string SupportedDotNetTestTransportValues = $"'{DotNetTestTransportPipeArgument}', '{DotNetTestTransportHttpArgument}'";
     public const string ResultDirectoryOptionKey = "results-directory";
+    public const string ConsoleExcludeSkippedOptionKey = "console-exclude-skipped";
+    public const string ReportExcludeSkippedOptionKey = "report-exclude-skipped";
     public const string IgnoreExitCodeOptionKey = "ignore-exit-code";
     public const string MinimumExpectedTestsOptionKey = "minimum-expected-tests";
     public const string CoverageThresholdLineOptionKey = "coverage-threshold-line";
@@ -68,6 +70,8 @@ internal sealed class PlatformCommandLineProvider : CommandLineOptionsProviderBa
         new(HelpOptionKey, PlatformResources.PlatformCommandLineHelpOptionDescription, ArgumentArity.Zero, false, isBuiltIn: true),
         new(InfoOptionKey, PlatformResources.PlatformCommandLineInfoOptionDescription, ArgumentArity.Zero, false, isBuiltIn: true),
         new(TimeoutOptionKey, PlatformResources.PlatformCommandLineTimeoutOptionDescription, ArgumentArity.ExactlyOne, false, isBuiltIn: true),
+        new(ConsoleExcludeSkippedOptionKey, PlatformResources.PlatformCommandLineConsoleExcludeSkippedOptionDescription, ArgumentArity.Zero, false, isBuiltIn: true),
+        new(ReportExcludeSkippedOptionKey, PlatformResources.PlatformCommandLineReportExcludeSkippedOptionDescription, ArgumentArity.Zero, false, isBuiltIn: true),
         new(ResultDirectoryOptionKey, PlatformResources.PlatformCommandLineResultDirectoryOptionDescription, ArgumentArity.ExactlyOne, false, isBuiltIn: true),
         new(DiagnosticOptionKey, PlatformResources.PlatformCommandLineDiagnosticOptionDescription, ArgumentArity.Zero, false, isBuiltIn: true),
         new(DiagnosticOutputFilePrefixOptionKey, PlatformResources.PlatformCommandLineDiagnosticOutputFilePrefixOptionDescription, ArgumentArity.ExactlyOne, false, isBuiltIn: true),

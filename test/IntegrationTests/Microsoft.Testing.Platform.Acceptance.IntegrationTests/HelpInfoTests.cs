@@ -26,6 +26,9 @@ Options:
         'on' forces ANSI escape codes (including cursor movement) even when stdout is redirected; pair it with --progress off if you only want colors.
     --config-file
         Specifies a testconfig.json file.
+    --console-exclude-skipped
+        Leave skipped tests out of the console output, including the totals.
+        Test reports and the exit code are unchanged. If every test is skipped, the summary says that zero tests ran.
     --coverage-threshold-branch
         Specifies the minimum overall branch coverage percentage, from 0 to 100. Requires non-empty coverage data from a compatible collector.
     --coverage-threshold-line
@@ -73,6 +76,9 @@ Options:
         Control whether progress is reported to screen.
         Valid values are 'auto' (default), 'on' (also accepts 'true', 'enable', '1') or 'off' (also accepts 'false', 'disable', '0').
         'auto' shows progress unless the terminal cannot update in place (for example with --ansi off or in CI).
+    --report-exclude-skipped
+        Leave skipped tests out of test reports.
+        Applies to the TRX, JUnit, CTRF and HTML report extensions. Console output and the exit code are unchanged.
     --results-directory
         The directory where the test results are going to be placed.
         If the specified directory doesn't exist, it's created.
@@ -189,6 +195,11 @@ Built-in command line providers:
         Arity: 1
         Hidden: False
         Description: Specifies a testconfig\.json file\.
+      --console-exclude-skipped
+        Arity: 0
+        Hidden: False
+        Description: Leave skipped tests out of the console output, including the totals\.
+        Test reports and the exit code are unchanged\. If every test is skipped, the summary says that zero tests ran\.
       --coverage-threshold-branch
         Arity: 1
         Hidden: False
@@ -293,6 +304,11 @@ Built-in command line providers:
         Arity: 0\.\.1
         Hidden: True
         Description: Do not display the startup banner, the copyright message or the telemetry banner\.
+      --report-exclude-skipped
+        Arity: 0
+        Hidden: False
+        Description: Leave skipped tests out of test reports\.
+        Applies to the TRX, JUnit, CTRF and HTML report extensions\. Console output and the exit code are unchanged\.
       --results-directory
         Arity: 1
         Hidden: False

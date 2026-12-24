@@ -103,6 +103,81 @@ public sealed class ReportLifecycleBehaviorTests
     }
 
     [TestMethod]
+    [DataRow("html", false)]
+    [DataRow("junit", false)]
+    [DataRow("ctrf", false)]
+    [DataRow("html", true)]
+    [DataRow("junit", true)]
+    [DataRow("ctrf", true)]
+    public async Task ExcludeSkipped_OmitsOnlySkippedResultsFromReportAndJournal(string format, bool excludeSkipped)
+    {
+        string option = "report-" + format;
+        string fileName = "report." + (format == "html" ? "html" : format == "ctrf" ? "json" : "xml");
+        Dictionary<string, string[]> options = new()
+        {
+            [option] = [],
+            [option + "-filename"] = [fileName],
+            [PlatformCommandLineProvider.TestHostControllerPIDOptionKey] = ["1"],
+        };
+        if (excludeSkipped)
+        {
+            options.Add(PlatformCommandLineProvider.ReportExcludeSkippedOptionKey, []);
+        }
+
+        var fixture = new ReportBehaviorFixture(options);
+        const string journalPath = "journal.jsonl";
+        fixture.Environment.Setup(value => value.GetEnvironmentVariable(
+            "TESTINGPLATFORM_" + format.ToUpperInvariant() + "REPORT_JOURNAL")).Returns(journalPath);
+        object instance = Create(format, fixture);
+        using var disposable = (IDisposable)instance;
+        var generator = (IDataConsumer)instance;
+        var lifetime = (ITestSessionLifetimeHandler)instance;
+        var session = new ReportBehaviorFixture.Session();
+
+        await lifetime.OnTestSessionStartingAsync(session);
+        await generator.ConsumeAsync(null!, Node("pass", PassedTestNodeStateProperty.CachedInstance), CancellationToken.None);
+        await generator.ConsumeAsync(null!, Node("skip", new SkippedTestNodeStateProperty("not available here")), CancellationToken.None);
+        await generator.ConsumeAsync(null!, Node("fail", new FailedTestNodeStateProperty("expected 1, got 2")), CancellationToken.None);
+        await fixture.FinishAsync(lifetime, session);
+
+        string[] expected = excludeSkipped ? ["pass", "fail"] : ["pass", "skip", "fail"];
+        string expectedSkipped = excludeSkipped ? "0" : "1";
+        string report = fixture.WrittenFiles[Path.Combine("results", fileName)].Text;
+        if (format == "junit")
+        {
+            var document = XDocument.Parse(report);
+            Assert.AreSequenceEqual(expected, document.Descendants("testcase").Select(value => value.Attribute("name")!.Value));
+            Assert.AreEqual(expected.Length.ToString(CultureInfo.InvariantCulture), document.Root!.Attribute("tests")!.Value);
+            Assert.AreEqual(expectedSkipped, document.Descendants("testsuite").Single().Attribute("skipped")!.Value);
+        }
+        else
+        {
+            using var document = JsonDocument.Parse(format == "html" ? HtmlReportEngine.ExtractReportJson(report) : report);
+            JsonElement body = format == "html" ? document.RootElement : document.RootElement.GetProperty("results");
+            JsonElement summary = body.GetProperty("summary");
+            Assert.AreSequenceEqual(
+                expected,
+                body.GetProperty("tests").EnumerateArray().Select(value => value.GetProperty(format == "html" ? "uid" : "testId").GetString()));
+            Assert.AreEqual(expected.Length, summary.GetProperty(format == "html" ? "total" : "tests").GetInt32());
+            Assert.AreEqual(expectedSkipped, summary.GetProperty("skipped").GetRawText());
+        }
+
+        // The journal feeds the report that is recovered after a crash, so both must leave out the same tests.
+        // JUnit still records the node's parent entry, which carries no result.
+        List<string?> journaled = [];
+        foreach (string line in fixture.WrittenFiles[journalPath].Text.Split(['\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            using var record = JsonDocument.Parse(line);
+            if (record.RootElement.TryGetProperty("Result", out JsonElement result) && result.ValueKind == JsonValueKind.Object)
+            {
+                journaled.Add(result.GetProperty("Uid").GetString());
+            }
+        }
+
+        Assert.AreSequenceEqual(expected, journaled);
+    }
+
+    [TestMethod]
     [DataRow("html")]
     [DataRow("junit")]
     [DataRow("ctrf")]

@@ -94,12 +94,16 @@ internal abstract class SimpleTerminal : ITerminal
                 Append(failed.ToString(CultureInfo.CurrentCulture));
                 ResetColor();
 
-                Append('/');
+                if (!p.ExcludeSkipped)
+                {
+                    Append('/');
 
-                SetColor(TerminalColor.DarkYellow);
-                Append('?');
-                Append(skipped.ToString(CultureInfo.CurrentCulture));
-                ResetColor();
+                    SetColor(TerminalColor.DarkYellow);
+                    Append('?');
+                    Append(skipped.ToString(CultureInfo.CurrentCulture));
+                    ResetColor();
+                }
+
                 Append(']');
             }
             else

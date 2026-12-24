@@ -42,16 +42,20 @@ internal sealed partial class AnsiTerminalTestProgressFrame
             charsTaken += failedText.Length;
             terminal.ResetColor();
 
-            terminal.Append('/');
-            charsTaken++;
+            if (!progress.ExcludeSkipped)
+            {
+                terminal.Append('/');
+                charsTaken++;
 
-            terminal.SetColor(TerminalColor.DarkYellow);
-            terminal.Append('↓');
-            charsTaken++;
-            string skippedText = skipped.ToString(CultureInfo.CurrentCulture);
-            terminal.Append(skippedText);
-            charsTaken += skippedText.Length;
-            terminal.ResetColor();
+                terminal.SetColor(TerminalColor.DarkYellow);
+                terminal.Append('↓');
+                charsTaken++;
+                string skippedText = skipped.ToString(CultureInfo.CurrentCulture);
+                terminal.Append(skippedText);
+                charsTaken += skippedText.Length;
+                terminal.ResetColor();
+            }
+
             terminal.Append(']');
             charsTaken++;
         }

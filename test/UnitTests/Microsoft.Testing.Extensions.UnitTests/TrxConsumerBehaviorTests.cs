@@ -113,6 +113,34 @@ public sealed class TrxConsumerBehaviorTests
     }
 
     [TestMethod]
+    public async Task Session_ExcludeSkippedOmitsOnlySkippedResults()
+    {
+        using var fixture = new TrxBehaviorFixture();
+        fixture.Options[PlatformCommandLineProvider.ReportExcludeSkippedOptionKey] = [];
+        var session = new TestSessionContext(TestContext.CancellationToken);
+        TrxReportGenerator generator = fixture.CreateGenerator();
+        await generator.OnTestSessionStartingAsync(session);
+
+        await generator.ConsumeAsync(null!, Update("skipped", SkippedTestNodeStateProperty.CachedInstance), TestContext.CancellationToken);
+        await generator.ConsumeAsync(null!, Update("skipped-with-reason", new SkippedTestNodeStateProperty("not available here")), TestContext.CancellationToken);
+        await generator.ConsumeAsync(null!, Update("passed", PassedTestNodeStateProperty.CachedInstance), TestContext.CancellationToken);
+        await generator.ConsumeAsync(null!, Update("failed", new FailedTestNodeStateProperty()), TestContext.CancellationToken);
+        await fixture.FinishAsync(generator, session);
+
+        Assert.AreSequenceEqual(
+            ["case passed", "case failed"],
+            fixture.Report.Descendants(Ns + "UnitTestResult").Select(value => (string?)value.Attribute("testName")));
+        Assert.HasCount(2, fixture.Report.Descendants(Ns + "UnitTest"));
+        Assert.HasCount(2, fixture.Report.Descendants(Ns + "TestEntry"));
+        XElement counters = fixture.Report.Descendants(Ns + "Counters").Single();
+        Assert.AreEqual("2", (string?)counters.Attribute("total"));
+        Assert.AreEqual("2", (string?)counters.Attribute("executed"));
+        Assert.AreEqual("1", (string?)counters.Attribute("passed"));
+        Assert.AreEqual("1", (string?)counters.Attribute("failed"));
+        Assert.AreEqual("0", (string?)counters.Attribute("notExecuted"));
+    }
+
+    [TestMethod]
     public async Task Session_ZeroResultsAvoidsWriterAndProducesEmptyReport()
     {
         using var fixture = new TrxBehaviorFixture();

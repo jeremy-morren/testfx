@@ -1,6 +1,7 @@
 ﻿// Copyright (c) Microsoft Corporation. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
+using Microsoft.Testing.Platform.CommandLine;
 using Microsoft.Testing.Platform.Extensions.Messages;
 using Microsoft.Testing.Platform.Helpers;
 using Microsoft.Testing.Platform.Logging;
@@ -1649,6 +1650,66 @@ public sealed class TerminalTestReporterTests
         Assert.Contains("  failed: 1", output);
         Assert.Contains("  succeeded: 1", output);
         Assert.Contains("  skipped: 1", output);
+    }
+
+    [TestMethod]
+    [DataRow(false)]
+    [DataRow(true)]
+    public void TerminalTestReporter_ExcludeSkipped_LeavesSkippedTestsOutOfResultsAndCounts(bool excludeSkipped)
+    {
+        string output = RunWithSkippedTest(excludeSkipped, ZeroTestsPolicy.AllowSkipped, TestOutcome.Passed);
+
+        Assert.Contains("PassedTest", output);
+        Assert.Contains("  succeeded: 1", output);
+        Assert.Contains("Test run summary: Passed!", output);
+        Assert.Contains(excludeSkipped ? "  total: 1" : "  total: 2", output);
+        Assert.Contains(excludeSkipped ? "[+1/x0]" : "[+1/x0/?1]", output);
+        Assert.AreEqual(!excludeSkipped, output.Contains("SkippedTest", StringComparison.Ordinal));
+        Assert.AreEqual(!excludeSkipped, output.Contains("  skipped: 1", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
+    [DataRow(false, false, "Passed!", "[32m")]
+    [DataRow(false, true, "Zero tests ran", "[31m")]
+    [DataRow(true, false, "Zero tests ran", "[39m")]
+    [DataRow(true, true, "Zero tests ran", "[31m")]
+    public void TerminalTestReporter_ExcludeSkipped_WhenAllTestsAreSkipped_SaysZeroTestsRan(bool excludeSkipped, bool strict, string verdict, string color)
+    {
+        string output = RunWithSkippedTest(excludeSkipped, strict ? ZeroTestsPolicy.Strict : ZeroTestsPolicy.AllowSkipped, otherOutcome: null);
+
+        // The color shows whether the run counts as failed. Leaving skipped tests out must not turn it red.
+        Assert.Contains($"\x1b{color}Test run summary: {verdict}", output);
+        Assert.Contains(excludeSkipped ? "  total: 0" : "  total: 1", output);
+        Assert.AreEqual(!excludeSkipped, output.Contains("  skipped: 1", StringComparison.Ordinal));
+    }
+
+    private static string RunWithSkippedTest(bool excludeSkipped, ZeroTestsPolicy zeroTestsPolicy, TestOutcome? otherOutcome)
+    {
+        var console = new StringBuilderConsole();
+        using var reporter = new TerminalTestReporter(console, static () => false, new TerminalTestReporterOptions
+        {
+            // SimpleAnsi keeps the ASCII counts and makes the color of the verdict visible.
+            AnsiMode = otherOutcome is null ? AnsiMode.SimpleAnsi : AnsiMode.NoAnsi,
+            ExcludeSkipped = excludeSkipped,
+            ShowAssembly = true,
+            ShowAssemblyStartAndComplete = true,
+            ShowProgress = () => false,
+            ZeroTestsPolicy = zeroTestsPolicy,
+        });
+
+        reporter.TestExecutionStarted(DateTimeOffset.MinValue, 1, isDiscovery: false, isHelp: false, isRetry: false);
+        reporter.AssemblyRunStarted("assembly.dll", "net8.0", "x64", "0", "0");
+        reporter.TestCompleted("0", testNodeUid: "SkippedTest", "SkippedTest", TestOutcome.Skipped, TimeSpan.FromSeconds(1),
+            informativeMessage: null, errorMessage: null, exception: null, expected: null, actual: null, standardOutput: null, errorOutput: null);
+        if (otherOutcome is { } outcome)
+        {
+            reporter.TestCompleted("0", testNodeUid: "PassedTest", "PassedTest", outcome, TimeSpan.FromSeconds(1),
+                informativeMessage: null, errorMessage: null, exception: null, expected: null, actual: null, standardOutput: null, errorOutput: null);
+        }
+
+        reporter.AssemblyRunCompleted("0", exitCode: 0, outputData: null, errorData: null);
+        reporter.TestExecutionCompleted(DateTimeOffset.MaxValue, exitCode: null);
+        return console.Output;
     }
 
     // --show-test-results failed groups TestOutcome.Fail, Error, Timeout, and Canceled together: all four
